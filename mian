@@ -1,0 +1,250 @@
+
+import java.util.*;
+
+class Item {
+    int id;
+    String name;
+    String category;
+    String location;
+    String date;
+    String status;
+
+    Item(int id, String name, String category,
+         String location, String date, String status) {
+        this.id = id;
+        this.name = name;
+        this.category = category;
+        this.location = location;
+        this.date = date;
+        this.status = status;
+    }
+
+    void display() {
+        System.out.println("--------------------------------");
+        System.out.println("Item ID   : " + id);
+        System.out.println("Name      : " + name);
+        System.out.println("Category  : " + category);
+        System.out.println("Location  : " + location);
+        System.out.println("Date      : " + date);
+        System.out.println("Status    : " + status);
+        System.out.println("--------------------------------");
+    }
+}
+
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+
+    // ArrayList stores all items
+    static ArrayList<Item> items = new ArrayList<>();
+
+    // HashMap provides fast searching by ID
+    static HashMap<Integer, Item> itemMap = new HashMap<>();
+
+    // Queue manages claim requests
+    static Queue<Integer> claimQueue = new LinkedList<>();
+
+    // Stack stores recently added item IDs
+    static Stack<Integer> history = new Stack<>();
+
+    static int nextId = 1;
+
+    static void addItem(String status) {
+        System.out.print("Enter Item Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Category: ");
+        String category = sc.nextLine();
+
+        System.out.print("Enter Location: ");
+        String location = sc.nextLine();
+
+        System.out.print("Enter Date: ");
+        String date = sc.nextLine();
+
+        Item item = new Item(nextId++, name, category,
+                             location, date, status);
+
+        items.add(item);
+        itemMap.put(item.id, item);
+        history.push(item.id);
+
+        System.out.println("Item successfully added!");
+        System.out.println("Your Item ID: " + item.id);
+    }
+
+    static void viewItems() {
+        if (items.isEmpty()) {
+            System.out.println("No items available.");
+            return;
+        }
+
+        for (Item item : items) {
+            item.display();
+        }
+    }
+
+    static void searchItem() {
+        System.out.print("Enter Item Name to Search: ");
+        String search = sc.nextLine();
+
+        boolean found = false;
+
+        for (Item item : items) {
+            if (item.name.toLowerCase()
+                    .contains(search.toLowerCase())) {
+                item.display();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("Item not found.");
+        }
+    }
+
+    static void searchById() {
+        System.out.print("Enter Item ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        Item item = itemMap.get(id);
+
+        if (item != null) {
+            item.display();
+        } else {
+            System.out.println("Invalid Item ID.");
+        }
+    }
+
+    static void claimItem() {
+        System.out.print("Enter Item ID to Claim: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        Item item = itemMap.get(id);
+
+        if (item != null && item.status.equals("FOUND")) {
+            claimQueue.add(id);
+            System.out.println("Claim request submitted!");
+        } else {
+            System.out.println("Invalid ID or item is not available.");
+        }
+    }
+
+    static void processClaim() {
+        if (claimQueue.isEmpty()) {
+            System.out.println("No pending claim requests.");
+            return;
+        }
+
+        int id = claimQueue.poll();
+        Item item = itemMap.get(id);
+
+        if (item != null && item.status.equals("FOUND")) {
+            item.status = "CLAIMED";
+            System.out.println("Claim processed for Item ID: " + id);
+        } else {
+            System.out.println("Item is no longer available.");
+        }
+    }
+
+    static void viewHistory() {
+        if (history.isEmpty()) {
+            System.out.println("No history available.");
+            return;
+        }
+
+        System.out.println("Recently Added Items:");
+
+        for (int i = history.size() - 1; i >= 0; i--) {
+            int id = history.get(i);
+            Item item = itemMap.get(id);
+
+            if (item != null) {
+                System.out.println(id + " - " + item.name);
+            }
+        }
+    }
+
+    static void sortItems() {
+        items.sort(Comparator.comparing(
+            item -> item.name.toLowerCase()
+        ));
+
+        System.out.println("Items sorted alphabetically.");
+        viewItems();
+    }
+
+    public static void main(String[] args) {
+
+        int choice;
+
+        do {
+            System.out.println("\n===== CAMPUS LOST AND FOUND PORTAL =====");
+            System.out.println("1. Report Lost Item");
+            System.out.println("2. Report Found Item");
+            System.out.println("3. View All Items");
+            System.out.println("4. Search Item by Name");
+            System.out.println("5. Search Item by ID");
+            System.out.println("6. Submit Claim Request");
+            System.out.println("7. Process Claim Request");
+            System.out.println("8. View Recent History");
+            System.out.println("9. Sort Items");
+            System.out.println("0. Exit");
+
+            System.out.print("Enter Your Choice: ");
+
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    addItem("LOST");
+                    break;
+
+                case 2:
+                    addItem("FOUND");
+                    break;
+
+                case 3:
+                    viewItems();
+                    break;
+
+                case 4:
+                    searchItem();
+                    break;
+
+                case 5:
+                    searchById();
+                    break;
+
+                case 6:
+                    claimItem();
+                    break;
+
+                case 7:
+                    processClaim();
+                    break;
+
+                case 8:
+                    viewHistory();
+                    break;
+
+                case 9:
+                    sortItems();
+                    break;
+
+                case 0:
+                    System.out.println("Thank you for using the portal!");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+
+        } while (choice != 0);
+
+        sc.close();
+    }
+}
